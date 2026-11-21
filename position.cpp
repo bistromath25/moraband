@@ -128,7 +128,6 @@ void Position::init(bool isChess960) {
     board.fill(PIECETYPE_NONE);
     pieces.fill({});
     pieceCounts.fill({});
-    pstScore.fill({});
     castleRookSrc[WHITE][CASTLE_KINGSIDE] = isChess960 ? no_sq : H1;
     castleRookSrc[WHITE][CASTLE_QUEENSIDE] = isChess960 ? no_sq : A1;
     castleRookSrc[BLACK][CASTLE_KINGSIDE] = isChess960 ? no_sq : H8;
@@ -442,9 +441,6 @@ void Position::makeMove(Move move, StateInfo &st) {
     st.checkSquares = checkSquares;
     for (auto c : {WHITE, BLACK}) {
         st.pinned[c] = pinned[c];
-        for (int i = 0; i < GAMESTAGE_SIZE; ++i) {
-            st.pstScore[c][i] = pstScore[c][i];
-        }
     }
     st.captured = captured;
     st.capturedSq = dst;
@@ -593,9 +589,6 @@ void Position::undoMove(Move move, const StateInfo &st) {
     checkSquares = st.checkSquares;
     for (auto c : {WHITE, BLACK}) {
         pinned[c] = st.pinned[c];
-        for (int i = 0; i < GAMESTAGE_SIZE; ++i) {
-            pstScore[c][i] = st.pstScore[c][i];
-        }
     }
 }
 

@@ -359,24 +359,15 @@ Move MoveList::getBestMove() {
 
         case QuietsGen:
             // Quiet generation
-            // Generate and order quiet moves, sort them first by their history scores.
-            // Moves without a history score will be partitioned and sorted to the
-            // right, so that they are checked first. All other quiets will be sorted
-            // based on their PST score.
+            // Generate and order quiet moves, sort them by their history scores.
             {
                 generateMoves<MoveType::Quiets>();
+                Color us = position.getOurColor();
                 for (int i = 0; i < int(sz); ++i) {
-                    moveList[i].score = history->getHistoryScore(moveList[i].move);
+                    Move m = moveList[i].move;
+                    moveList[i].score = history->getHistoryScore(us, m);
                 }
-                auto it2 = std::partition(moveList.begin(), moveList.begin() + sz, noScore);
-                std::stable_sort(it2, moveList.begin() + sz);
-                for (auto it1 = moveList.begin(); it1 != it2; ++it1) {
-                    Square src = getSrc(it1->move);
-                    Square dst = getDst(it1->move);
-                    PieceType toMove = position.onSquare(src);
-                    it1->score = PieceSquareTable::getTaperedScore(toMove, position.getOurColor(), dst, position.getGamePhase()) - PieceSquareTable::getTaperedScore(toMove, position.getOurColor(), src, position.getGamePhase());
-                }
-                std::stable_sort(moveList.begin(), it2);
+                std::stable_sort(moveList.begin(), moveList.begin() + sz);
                 ++stage;
             }
 
@@ -442,31 +433,19 @@ Move MoveList::getBestMove() {
             // Evade move generation
             // Generate King captures.
             {
-                constexpr int CaptureFlag = 0x40000000;
-                constexpr int HistoryFlag = 0x20000000;
+                constexpr int CaptureBias = 100000;
+                constexpr int QuietBias = 50000;
                 generateMoves<MoveType::Evasions>();
+                Color us = position.getOurColor();
                 for (int i = 0; i < int(sz); ++i) {
-                    if (position.isCapture(moveList[i].move)) {
-                        int see = position.see(moveList[i].move);
-                        if (see >= 0) {
-                            moveList[i].score = position.onSquare(getDst(moveList[i].move)) - position.onSquare(getSrc(moveList[i].move));
-                        }
-                        else {
-                            moveList[i].score = see;
-                        }
-                        moveList[i].score |= CaptureFlag;
+                    Move m = moveList[i].move;
+                    if (position.isCapture(m)) {
+                        int see = position.see(m);
+                        int lvaMvv = position.onSquare(getDst(m)) - position.onSquare(getSrc(m));
+                        moveList[i].score = CaptureBias + (see >= 0 ? lvaMvv + 1000 : see);
                     }
                     else {
-                        int hist = history->getHistoryScore(moveList[i].move);
-                        if (hist > 0) {
-                            moveList[i].score = hist | HistoryFlag;
-                        }
-                        else {
-                            Square src = getSrc(moveList[i].move);
-                            Square dst = getDst(moveList[i].move);
-                            PieceType piece = position.onSquare(src);
-                            moveList[i].score = PieceSquareTable::getTaperedScore(piece, position.getOurColor(), dst, position.getGamePhase()) - PieceSquareTable::getTaperedScore(piece, position.getOurColor(), src, position.getGamePhase());
-                        }
+                        moveList[i].score = QuietBias + history->getHistoryScore(us, m);
                     }
                 }
                 std::stable_sort(moveList.begin(), moveList.begin() + sz);

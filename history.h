@@ -19,65 +19,73 @@ public:
         game_history.reserve(1024);
         clear_heuristics();
     }
+
     History(const Position &s) : History() {
         push(std::make_pair(NULL_MOVE, s.getKey()));
     }
+
     std::size_t size() const {
         return game_history.size();
     }
+
     void init() {
         clear_heuristics();
         game_history.clear();
     }
+
     void clear_heuristics() {
         killers = {};
         history = {};
-        for (std::array<int, BOARD_SIZE> &b : butterfly) {
-            b.fill(1);
-        }
     }
+
     void push(const std::pair<Move, U64> &p) {
         game_history.push_back(p);
     }
+
     void pop() {
         if (!game_history.empty()) {
             game_history.pop_back();
         }
     }
+
     bool isThreefoldRepetition(const Position &s) const {
         int cnt = 0;
-        for (int i = game_history.size() - 5; i >= 0; i -= 4) {
+        for (int i = static_cast<int>(game_history.size()) - 5; i >= 0; i -= 4) {
             if (game_history[i].second == s.getKey() && ++cnt == 2) {
                 return true;
             }
         }
         return false;
     }
-    void update(Move bestMove, int depth, int ply, bool causedCutoff) {
-        if (causedCutoff) {
-            if (killers[ply].first != bestMove) {
-                killers[ply].second = killers[ply].first;
-                killers[ply].first = bestMove;
-            }
-            history[getSrc(bestMove)][getDst(bestMove)] += depth * depth;
-        }
-        else {
-            butterfly[getSrc(bestMove)][getDst(bestMove)] += depth;
-        }
+
+    void updateHistory(Color side, Move move, int bonus) {
+        int clampedBonus = clamp(bonus, -MAX_HISTORY, MAX_HISTORY);
+        int &entry = history[side][getSrc(move)][getDst(move)];
+        entry += clampedBonus - entry * abs(clampedBonus) / MAX_HISTORY;
     }
+
+    void updateCutoff(Color side, Move bestMove, int depth, int ply) {
+        if (killers[ply].first != bestMove) {
+            killers[ply].second = killers[ply].first;
+            killers[ply].first = bestMove;
+        }
+        int bonus = std::min(depth * depth, 400);
+        updateHistory(side, bestMove, bonus);
+    }
+
     const std::pair<Move, Move> &getKiller(int ply) const {
         return killers[ply];
     }
-    int getHistoryScore(Move move) const {
-        assert(butterfly[getSrc(move)][getDst(move)] > 0);
-        return history[getSrc(move)][getDst(move)] / butterfly[getSrc(move)][getDst(move)];
+
+    int getHistoryScore(Color side, Move move) const {
+        return history[side][getSrc(move)][getDst(move)];
     }
 
 private:
+    static constexpr int MAX_HISTORY = 16384;
     std::vector<std::pair<Move, U64>> game_history;
     std::array<std::pair<Move, Move>, MAX_PLY> killers;
-    std::array<std::array<int, BOARD_SIZE>, BOARD_SIZE> butterfly;
-    std::array<std::array<int, BOARD_SIZE>, BOARD_SIZE> history;
+    std::array<std::array<std::array<int, BOARD_SIZE>, BOARD_SIZE>, 2> history;
 };
 
 #endif

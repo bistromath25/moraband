@@ -10,7 +10,6 @@
 #include "defs.h"
 #include "move.h"
 #include "nnue.h"
-#include "pst.h"
 #include "zobrist.h"
 #include <algorithm>
 #include <array>
@@ -41,7 +40,6 @@ struct StateInfo {
     Move previousMove;
     U64 pinned[PLAYER_SIZE];
     std::array<U64, PIECE_TYPES_SIZE> checkSquares;
-    int pstScore[PLAYER_SIZE][GAMESTAGE_SIZE];
     PieceType captured;
     Square capturedSq;
 };
@@ -91,7 +89,6 @@ public:
     U64 getCheckersBB() const;
     PieceType onSquare(const Square s) const;
     Square getKingSquare(Color c) const;
-    int getPstScore(GameStage g) const;
     int getGamePhase() const;
     void setGamePhase();
     std::string getFen() const;
@@ -188,7 +185,6 @@ private:
     std::array<PieceType, BOARD_SIZE> board;
     std::array<std::array<U64, PIECE_TYPES_SIZE>, PLAYER_SIZE> pieces;
     std::array<std::array<int, PIECE_TYPES_SIZE>, PLAYER_SIZE> pieceCounts;
-    std::array<std::array<int, GAMESTAGE_SIZE>, PLAYER_SIZE> pstScore;
     NNUE::NNUE nnue;
 };
 
@@ -254,10 +250,6 @@ inline void Position::addPiece(Color c, PieceType p, Square sq) {
     occupancy[c] |= square_bb[sq];
     board[sq] = p;
     ++pieceCounts[c][p];
-
-    pstScore[c][MIDDLEGAME] += PieceSquareTable::getScore(p, MIDDLEGAME, c, sq);
-    pstScore[c][ENDGAME] += PieceSquareTable::getScore(p, ENDGAME, c, sq);
-
     key ^= Zobrist::key(c, p, sq);
 }
 
@@ -266,12 +258,6 @@ inline void Position::movePiece(Color c, PieceType p, Square src, Square dst) {
     occupancy[c] ^= square_bb[src] | square_bb[dst];
     board[dst] = p;
     board[src] = PIECETYPE_NONE;
-
-    pstScore[c][MIDDLEGAME] -= PieceSquareTable::getScore(p, MIDDLEGAME, c, src);
-    pstScore[c][ENDGAME] -= PieceSquareTable::getScore(p, ENDGAME, c, src);
-    pstScore[c][MIDDLEGAME] += PieceSquareTable::getScore(p, MIDDLEGAME, c, dst);
-    pstScore[c][ENDGAME] += PieceSquareTable::getScore(p, ENDGAME, c, dst);
-
     key ^= Zobrist::key(c, p, src, dst);
 }
 
@@ -280,10 +266,6 @@ inline void Position::removePiece(Color c, PieceType p, Square sq) {
     occupancy[c] &= ~square_bb[sq];
     board[sq] = PIECETYPE_NONE;
     --pieceCounts[c][p];
-
-    pstScore[c][MIDDLEGAME] -= PieceSquareTable::getScore(p, MIDDLEGAME, c, sq);
-    pstScore[c][ENDGAME] -= PieceSquareTable::getScore(p, ENDGAME, c, sq);
-
     key ^= Zobrist::key(c, p, sq);
 }
 
@@ -323,10 +305,6 @@ inline int Position::getNonPawnPieceCount() const {
 
 inline Square Position::getKingSquare(Color c) const {
     return get_lsb(getPieceBB<PIECETYPE_KING>(c));
-}
-
-inline int Position::getPstScore(GameStage g) const {
-    return pstScore[us][g] - pstScore[them][g];
 }
 
 inline PieceType Position::onSquare(const Square sq) const {

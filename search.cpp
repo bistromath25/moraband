@@ -329,14 +329,9 @@ int search(Position &s, SearchInfo &si, GlobalInfo &gi, int depth, int ply, int 
         if (alpha >= beta) {
             alpha = beta;
             if (s.isQuiet(m)) {
-                gi.history.update(m, depth, ply, true);
+                gi.history.updateCutoff(s.getOurColor(), m, depth, ply);
             }
             break;
-        }
-        else {
-            if (s.isQuiet(m)) {
-                gi.history.update(m, depth, ply, false);
-            }
         }
     }
 
@@ -421,14 +416,9 @@ int search_root(Position &s, SearchInfo &si, GlobalInfo &gi, int depth, int ply,
         if (alpha >= beta) {
             alpha = beta;
             if (s.isQuiet(m)) {
-                gi.history.update(m, depth, ply, true);
+                gi.history.updateCutoff(s.getOurColor(), m, depth, ply);
             }
             break;
-        }
-        else {
-            if (s.isQuiet(m)) {
-                gi.history.update(m, depth, ply, false);
-            }
         }
     }
 
