@@ -5,13 +5,10 @@
 
 #include "uci.h"
 #include "bench.h"
-#include "eval.h"
+#include "nnue.h"
 #include "perft.h"
 #include "search.h"
 #include "tt.h"
-#ifdef USE_NNUE
-#include "nnue.h"
-#endif
 #include <algorithm>
 #include <array>
 #include <sstream>
@@ -132,7 +129,6 @@ void set_option(std::string &name, std::string &value) {
     }
     else if (name == "Clear Hash") {
         tt.clear();
-        ptable.clear();
     }
     else if (name == "Threads") {
         NUM_THREADS = clamp(std::stoi(value), 1, MAX_THREADS);
@@ -166,7 +162,6 @@ void uci() {
         }
         else if (token == "ucinewgame") {
             tt.clear();
-            ptable.clear();
             for (int i = 0; i < NUM_THREADS; ++i) {
                 global_info[i].init();
             }
@@ -221,13 +216,8 @@ void uci() {
             std::cout << root.getFen() << std::endl;
         }
         else if (token == "eval") {
-#ifdef USE_NNUE
             NNUE::NNUE nnue(root);
             std::cout << nnue.evaluate(root.getOurColor()) << std::endl;
-#else
-            Evaluate evaluate(root);
-            std::cout << evaluate << std::endl;
-#endif
         }
         else if (token == "perft") {
             is >> token;
@@ -244,7 +234,6 @@ void uci() {
         else if (token == "bench") {
             is >> token;
             tt.clear();
-            ptable.clear();
             bench(std::stoi(token));
         }
         else {

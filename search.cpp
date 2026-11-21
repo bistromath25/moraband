@@ -4,11 +4,8 @@
  **/
 
 #include "search.h"
-#include "eval.h"
-#include "tt.h"
-#ifdef USE_NNUE
 #include "nnue.h"
-#endif
+#include "tt.h"
 #include <atomic>
 #include <thread>
 
@@ -78,13 +75,7 @@ int qsearch(Position &s, SearchInfo &si, GlobalInfo &gi, int ply, int alpha, int
         return alpha;
     }
 
-#ifdef USE_NNUE
     int staticEval = s.evaluate();
-#else
-    Evaluate evaluate(s);
-    int staticEval = evaluate.getScore();
-#endif
-
     if (!s.inCheck()) {
         if (staticEval >= beta) {
             return beta;
@@ -122,7 +113,7 @@ int qsearch(Position &s, SearchInfo &si, GlobalInfo &gi, int ply, int alpha, int
 
         // Avoid pruning tactical positions
         if (!s.inCheck() && !s.givesCheck(m) && !s.isEnPassant(m) && !isPromotion(m)) {
-            int fScore = staticEval + 100 + PIECE_VALUE[s.onSquare(getDst(m))].score();
+            int fScore = staticEval + 100 + PIECE_VALUE[s.onSquare(getDst(m))];
             if (fScore <= alpha) {
                 bestScore = std::max(bestScore, fScore);
                 continue;
@@ -172,13 +163,7 @@ int search(Position &s, SearchInfo &si, GlobalInfo &gi, int depth, int ply, int 
         return DRAW;
     }
 
-#ifdef USE_NNUE
     int staticEval = s.evaluate();
-#else
-    Evaluate evaluate(s);
-    int staticEval = evaluate.getScore();
-#endif
-
     if (ply >= MAX_PLY) {
         return staticEval;
     }
@@ -296,7 +281,7 @@ int search(Position &s, SearchInfo &si, GlobalInfo &gi, int depth, int ply, int 
             }
             // SEE-based pruning (prune if SEE too low)
             // Prune if see(move) < -(pawn * 2 ^ (depth - 1))
-            if (depth <= 3 && s.see(m) < -PIECE_VALUE[PIECETYPE_PAWN].score() * (1 << (depth - 1)) && m != tt_move) {
+            if (depth <= 3 && s.see(m) < -PIECE_VALUE[PIECETYPE_PAWN] * (1 << (depth - 1)) && m != tt_move) {
                 continue;
             }
             // Late move reduction

@@ -10,7 +10,7 @@ if(NOT CMAKE_BUILD_TYPE)
     set(CMAKE_BUILD_TYPE "Release" CACHE STRING "Choose build type" FORCE)
 endif()
 
-set(AVAILABLE_BUILD_TYPES Debug Release Release-NNUE)
+set(AVAILABLE_BUILD_TYPES Debug Release)
 set_property(CACHE CMAKE_BUILD_TYPE PROPERTY STRINGS ${AVAILABLE_BUILD_TYPES})
 
 # Sources
@@ -20,8 +20,8 @@ set(MAIN_SOURCES
     main.cpp
     bench.cpp
     MagicMoves.cpp
-    eval.cpp
     movegen.cpp
+    nnue.cpp
     position.cpp
     tt.cpp
     variation.cpp
@@ -44,15 +44,6 @@ if(CMAKE_BUILD_TYPE STREQUAL "Debug")
 
 elseif(CMAKE_BUILD_TYPE STREQUAL "Release")
     message(STATUS "Release build")
-    target_compile_options(Moraband PRIVATE
-        -O3 -DNDEBUG
-        -Wall -Wextra -Wpedantic
-    )
-
-elseif(CMAKE_BUILD_TYPE STREQUAL "Release-NNUE")
-    message(STATUS "Release-NNUE build")
-    target_compile_definitions(Moraband PRIVATE NDEBUG USE_NNUE)
-    target_sources(Moraband PRIVATE nnue.cpp)
     target_compile_options(Moraband PRIVATE
         -O3 -DNDEBUG
         -Wall -Wextra -Wpedantic

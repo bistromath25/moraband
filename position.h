@@ -9,21 +9,17 @@
 #include "board.h"
 #include "defs.h"
 #include "move.h"
+#include "nnue.h"
 #include "pst.h"
 #include "zobrist.h"
-#ifdef USE_NNUE
-#include "nnue.h"
-#endif
 #include <algorithm>
 #include <array>
 #include <iostream>
 #include <string>
 
-#ifdef USE_NNUE
 namespace NNUE {
     class NNUE;
 };
-#endif
 
 /** Castling rights bitmask */
 enum CASTLING_RIGHTS {
@@ -169,9 +165,7 @@ public:
     U64 getXRayAttacks(Square sq) const;
 
     // NNUE
-#ifdef USE_NNUE
     int evaluate() const;
-#endif
 
     friend std::ostream &operator<<(std::ostream &os, const Position &s);
 
@@ -195,9 +189,7 @@ private:
     std::array<std::array<U64, PIECE_TYPES_SIZE>, PLAYER_SIZE> pieces;
     std::array<std::array<int, PIECE_TYPES_SIZE>, PLAYER_SIZE> pieceCounts;
     std::array<std::array<int, GAMESTAGE_SIZE>, PLAYER_SIZE> pstScore;
-#ifdef USE_NNUE
     NNUE::NNUE nnue;
-#endif
 };
 
 inline bool Position::isChess960() const {

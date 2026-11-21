@@ -15,7 +15,7 @@ Moraband, known in antiquity as Korriban, was an
  Outer Rim planet that was home to the ancient Sith
 
 uci
-id name Moraband 1.3.7
+id name Moraband 1.4.0
 id author Brighten Zhang
 option name Hash type spin default 256 min 1 max 65536
 option name Threads type spin default 1 min 1 max 64
@@ -41,15 +41,12 @@ uciok
     - [Check extension/evasion](https://www.chessprogramming.org/Check_Extensions)
     - [Pruning using futility, reverse-futility, null-move and late-moves](https://www.chessprogramming.org/Pruning)
 - Evaluation
-    - [Material evaluation and Piece square tables](https://www.chessprogramming.org/Piece-Square_Tables)
-    - [Pawn structure evaluation](https://www.chessprogramming.org/Pawn_Structure)
-    - [Basic King safety using King safety table](https://www.chessprogramming.org/King_Safety)
-    - [Tapered evaluation](https://www.chessprogramming.org/Tapered_Eval)
+    - [NNUE](https://chessprogramming.org/NNUE)
 
 ## Compile
 Compile via `cmake`
 ```
-cmake -B build -S . -DCMAKE_BUILD_TYPE=Release # Release-NNUE
+cmake -B build -S . -DCMAKE_BUILD_TYPE=Release
 cmake --build build --parallel
 ```
 
@@ -59,3 +56,4 @@ cmake --build build --parallel
 - Pradyumna Kannan's `MagicMoves.cpp`, `MagicMoves.hpp`
 - PST and piece evaluation values taken from [Rofchade](http://www.talkchess.com/forum3/viewtopic.php?f=2&t=68311&sid=b2b59fa572501777ceb19d49fa17614f&start=10)
 - Strong, open-source chess engines such as [Stockfish](https://www.chessprogramming.org/Stockfish), [Laser](https://github.com/jeffreyan11/laser-chess-engine), [Bit-Genie](https://github.com/Aryan1508/Bit-Genie), [Clover](https://github.com/lucametehau/CloverEngine/tree/master), [Pawn](https://github.com/ruicoelhopedro/pawn) 
+- [Bullet](https://github.com/jw1912/bullet)

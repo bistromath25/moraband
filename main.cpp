@@ -4,13 +4,10 @@
  **/
 
 #include "bench.h"
-#include "eval.h"
 #include "movegen.h"
+#include "nnue.h"
 #include "uci.h"
 #include "zobrist.h"
-#ifdef USE_NNUE
-#include "nnue.h"
-#endif
 #include <iostream>
 #include <string>
 
@@ -29,10 +26,7 @@ int main(int argc, char *argv[]) {
     mg_init();
     Zobrist::init();
     bb_init();
-    initKingRing();
-#ifdef USE_NNUE
     NNUE::load_weights();
-#endif
 
     if (argc > 1) {
         if (std::string(argv[1]) == "bench") {

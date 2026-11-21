@@ -190,6 +190,32 @@ constexpr int NEG_INF = -50000;
 constexpr int POS_INF = 50000;
 constexpr int MAX_PLY = 50;
 
+/** Evaluation constants */
+constexpr int CHECKMATE = 32767;
+constexpr int PSEUDO_CHECKMATE = 5000;
+constexpr int CHECKMATE_BOUND = CHECKMATE - MAX_PLY;
+constexpr int STALEMATE = 0;
+constexpr int DRAW = 0;
+
+/** Material values for each piece type */
+constexpr int PAWN_WEIGHT = 100;
+constexpr int KNIGHT_WEIGHT = 320;
+constexpr int BISHOP_WEIGHT = 330;
+constexpr int ROOK_WEIGHT = 500;
+constexpr int QUEEN_WEIGHT = 900;
+constexpr int KING_WEIGHT = 32767;
+
+/** Piece values array for easy indexing */
+const int PIECE_VALUE[7] = {
+    PAWN_WEIGHT,
+    KNIGHT_WEIGHT,
+    BISHOP_WEIGHT,
+    ROOK_WEIGHT,
+    QUEEN_WEIGHT,
+    KING_WEIGHT,
+    0,
+};
+
 /** Operator overloads for chess-related types */
 inline Square &operator++(Square &s) { return s = static_cast<Square>(static_cast<int>(s) + 1); }
 inline PieceType &operator++(PieceType &p) { return p = static_cast<PieceType>(static_cast<int>(p) + 1); }

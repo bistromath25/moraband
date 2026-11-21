@@ -4,7 +4,6 @@
  **/
 
 #include "position.h"
-#include "eval.h"
 #include "zobrist.h"
 #include <algorithm>
 #include <sstream>
@@ -47,9 +46,7 @@ Position::Position(const std::string &fen, bool isChess960) {
                                                                    : PIECETYPE_KING;
             Square s = last_sq - position;
             addPiece(c, p, s);
-#ifdef USE_NNUE
             nnue.addPiece(c, p, s);
-#endif
             key ^= Zobrist::key(c, p, s);
             if (p == PIECETYPE_PAWN) {
                 pawnKey ^= Zobrist::key(c, PIECETYPE_PAWN, s);
@@ -349,13 +346,13 @@ int Position::see(Move move) const {
     Square dst = getDst(move);
     U64 from = square_bb[src];
     if (onSquare(src) == PIECETYPE_PAWN && square_bb[dst] & enPassant) {
-        gain[d] = PIECE_VALUE[PIECETYPE_PAWN].score();
+        gain[d] = PIECE_VALUE[PIECETYPE_PAWN];
     }
     else if (getPiecePromotion(move) == PIECETYPE_QUEEN) {
-        gain[d] = PIECE_VALUE[PIECETYPE_QUEEN].score() - PIECE_VALUE[PIECETYPE_PAWN].score();
+        gain[d] = PIECE_VALUE[PIECETYPE_QUEEN] - PIECE_VALUE[PIECETYPE_PAWN];
     }
     else {
-        gain[d] = PIECE_VALUE[onSquare(dst)].score();
+        gain[d] = PIECE_VALUE[onSquare(dst)];
     }
 
     U64 occupancy = getOccupancyBB();
@@ -366,7 +363,7 @@ int Position::see(Move move) const {
         src = get_lsb(from);
         PieceType target = onSquare(src);
         ++d;
-        gain[d] = PIECE_VALUE[target].score() - gain[d - 1];
+        gain[d] = PIECE_VALUE[target] - gain[d - 1];
         if (std::max(-gain[d - 1], gain[d]) < 0) {
             break;
         }
@@ -462,9 +459,7 @@ void Position::makeMove(Move move, StateInfo &st) {
     if (captured != PIECETYPE_NONE && !isCastle(move)) {
         fiftyMoveRule = 0;
         removePiece(them, captured, dst);
-#ifdef USE_NNUE
         nnue.removePiece(them, captured, dst);
-#endif
         if (captured == PIECETYPE_PAWN) {
             pawnKey ^= Zobrist::key(them, PIECETYPE_PAWN, dst);
         }
@@ -480,18 +475,14 @@ void Position::makeMove(Move move, StateInfo &st) {
         removePiece(us, PIECETYPE_KING, src);
         addPiece(us, PIECETYPE_ROOK, rookDst);
         addPiece(us, PIECETYPE_KING, kingDst);
-#ifdef USE_NNUE
         nnue.removePiece(us, PIECETYPE_ROOK, rookSrc);
         nnue.removePiece(us, PIECETYPE_KING, src);
         nnue.addPiece(us, PIECETYPE_ROOK, rookDst);
         nnue.addPiece(us, PIECETYPE_KING, kingDst);
-#endif
     }
     else {
         movePiece(us, moved, src, dst);
-#ifdef USE_NNUE
         nnue.movePiece(us, moved, src, dst);
-#endif
     }
 
     if (moved == PIECETYPE_PAWN) {
@@ -508,19 +499,15 @@ void Position::makeMove(Move move, StateInfo &st) {
             pawnKey ^= Zobrist::key(us, PIECETYPE_PAWN, dst);
             removePiece(us, PIECETYPE_PAWN, dst);
             addPiece(us, getPiecePromotion(move), dst);
-#ifdef USE_NNUE
             nnue.removePiece(us, PIECETYPE_PAWN, dst);
             nnue.addPiece(us, getPiecePromotion(move), dst);
-#endif
             gamePhase = true;
         }
         else if (enPassant & square_bb[dst]) {
             Square epCapture = (us == WHITE) ? dst - 8 : dst + 8;
             pawnKey ^= Zobrist::key(them, PIECETYPE_PAWN, epCapture);
             removePiece(them, PIECETYPE_PAWN, epCapture);
-#ifdef USE_NNUE
             nnue.removePiece(them, PIECETYPE_PAWN, epCapture);
-#endif
             gamePhase = true;
             st.captured = PIECETYPE_PAWN;
             st.capturedSq = epCapture;
@@ -569,39 +556,29 @@ void Position::undoMove(Move move, const StateInfo &st) {
         removePiece(us, PIECETYPE_KING, kingDst);
         addPiece(us, PIECETYPE_ROOK, rookSrc);
         addPiece(us, PIECETYPE_KING, src);
-#ifdef USE_NNUE
         nnue.removePiece(us, PIECETYPE_ROOK, rookDst);
         nnue.removePiece(us, PIECETYPE_KING, kingDst);
         nnue.addPiece(us, PIECETYPE_ROOK, rookSrc);
         nnue.addPiece(us, PIECETYPE_KING, src);
-#endif
     }
     else if (getPiecePromotion(move)) {
         PieceType promo = getPiecePromotion(move);
         removePiece(us, promo, dst);
         addPiece(us, PIECETYPE_PAWN, src);
-#ifdef USE_NNUE
         nnue.removePiece(us, promo, dst);
         nnue.addPiece(us, PIECETYPE_PAWN, src);
-#endif
         if (st.captured != PIECETYPE_NONE) {
             addPiece(them, st.captured, st.capturedSq);
-#ifdef USE_NNUE
             nnue.addPiece(them, st.captured, st.capturedSq);
-#endif
         }
     }
     else {
         PieceType moved = onSquare(dst);
         movePiece(us, moved, dst, src);
-#ifdef USE_NNUE
         nnue.movePiece(us, moved, dst, src);
-#endif
         if (st.captured != PIECETYPE_NONE) {
             addPiece(them, st.captured, st.capturedSq);
-#ifdef USE_NNUE
             nnue.addPiece(them, st.captured, st.capturedSq);
-#endif
         }
     }
 
@@ -779,11 +756,9 @@ std::string Position::getFen() const {
     return fen;
 }
 
-#ifdef USE_NNUE
 int Position::evaluate() const {
     return nnue.evaluate(getOurColor());
 }
-#endif
 
 std::ostream &operator<<(std::ostream &os, const Position &s) {
     std::string W_pawn = "\u2659";

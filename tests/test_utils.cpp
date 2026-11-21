@@ -1,8 +1,6 @@
 #include "test_utils.h"
 #include "board.h"
-#include "eval.h"
 #include "movegen.h"
-#include "search.h"
 #include "zobrist.h"
 #include <gtest/gtest.h>
 
@@ -12,7 +10,6 @@ void TestUtils::initialize() {
         mg_init();
         Zobrist::init();
         bb_init();
-        initKingRing();
         initialized = true;
     }
 }
