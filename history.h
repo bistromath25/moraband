@@ -28,7 +28,7 @@ public:
         return game_history.size();
     }
 
-    void init() {
+    void new_game() {
         clear_heuristics();
         game_history.clear();
     }
@@ -40,6 +40,11 @@ public:
 
     void push(const std::pair<Move, U64> &p) {
         game_history.push_back(p);
+    }
+
+    void set_root(const Position &s) {
+        game_history.clear();
+        game_history.push_back(std::make_pair(NULL_MOVE, s.getKey()));
     }
 
     void pop() {

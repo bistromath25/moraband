@@ -13,7 +13,7 @@
 #include <array>
 
 constexpr int NULL_MOVE_DEPTH = 4;
-constexpr int NULL_MOVE_MARGIN = 100; // NMP pruning margin
+constexpr int NULL_MOVE_MARGIN = 100;
 constexpr int REVERSE_FUTILITY_DEPTH = 2;
 constexpr int FUTILITY_DEPTH = 7;
 constexpr int RAZOR_DEPTH = 2;
@@ -24,10 +24,10 @@ constexpr int ASPIRATION_WINDOW = 30;
 /** Search information */
 struct SearchInfo {
     SearchInfo() : time{}, inc{}, movesToGo(0), depth(MAX_PLY), nodes(0), prevNodes(0), maxNodes(0), totalNodes(0), moveTime(0), quit(false), stopped(false), infinite(false) {}
-    void init() {
+    void new_game() {
         *this = SearchInfo{};
     }
-    void start() {
+    void new_search() {
         nodes = 0;
         prevNodes = 0;
         totalNodes = 0;
@@ -44,18 +44,19 @@ struct SearchInfo {
 /** Global search information */
 struct GlobalInfo {
     GlobalInfo() {
-        init();
+        new_game();
     }
-    void init() {
+    void new_game() {
         nodes = 0;
-        history.init();
+        history.new_game();
         variation.clearPv();
-        std::fill(evalHistory.begin(), evalHistory.end(), 0);
+        std::fill(evalHistory.begin(), evalHistory.end(), NEG_INF);
     }
-    void clear() {
+    void new_search() {
         nodes = 0;
         history.age_heuristics();
         variation.clearPv();
+        std::fill(evalHistory.begin(), evalHistory.end(), NEG_INF);
     }
     U64 nodes;
     History history;

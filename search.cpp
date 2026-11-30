@@ -540,7 +540,7 @@ Move iterative_deepening(Position &s, SearchInfo &si) {
 /** Search driver */
 Move search(Position &s, SearchInfo &si) {
     for (int i = 0; i < NUM_THREADS; ++i) {
-        global_info[i].clear();
+        global_info[i].new_search();
     }
     return iterative_deepening(s, si);
 }
