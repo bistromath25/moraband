@@ -8,7 +8,6 @@
 
 #include "defs.h"
 #include "move.h"
-#include "movegen.h"
 #include "position.h"
 #include <array>
 

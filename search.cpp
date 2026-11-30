@@ -4,6 +4,7 @@
  **/
 
 #include "search.h"
+#include "movegen.h"
 #include "nnue.h"
 #include "tt.h"
 #include <atomic>

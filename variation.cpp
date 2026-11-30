@@ -4,6 +4,7 @@
  **/
 
 #include "variation.h"
+#include "movegen.h"
 
 constexpr int getIndex(int ply) {
     return ply * (2 * MAX_PLY + 1 - ply) / 2;

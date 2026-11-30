@@ -5,6 +5,7 @@
 
 #include "uci.h"
 #include "bench.h"
+#include "movegen.h"
 #include "nnue.h"
 #include "perft.h"
 #include "search.h"

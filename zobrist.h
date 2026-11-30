@@ -6,7 +6,6 @@
 #ifndef ZOBRIST_H
 #define ZOBRIST_H
 
-#include "board.h"
 #include "defs.h"
 
 /** Zobrist hashing for position key generation */

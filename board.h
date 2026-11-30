@@ -6,9 +6,7 @@
 #ifndef BOARD_H
 #define BOARD_H
 
-#include "MagicMoves.hpp"
 #include "defs.h"
-#include <iostream>
 
 /** Bitboard representations of various chess board elements */
 extern U64 square_bb[BOARD_SIZE];

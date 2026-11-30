@@ -4,6 +4,7 @@
  **/
 
 #include "perft.h"
+#include "movegen.h"
 #include "search.h"
 #include <numeric>
 #include <thread>
