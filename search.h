@@ -47,13 +47,14 @@ struct GlobalInfo {
         init();
     }
     void init() {
-        clear();
+        nodes = 0;
         history.init();
+        variation.clearPv();
         std::fill(evalHistory.begin(), evalHistory.end(), 0);
     }
     void clear() {
         nodes = 0;
-        history.clear_heuristics();
+        history.age_heuristics();
         variation.clearPv();
     }
     U64 nodes;
