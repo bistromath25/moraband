@@ -55,7 +55,7 @@ public:
 
     bool isThreefoldRepetition(const Position &s) const {
         int cnt = 0;
-        for (int i = game_history.size() - 5; i >= 0; i -= 4) {
+        for (int i = static_cast<int>(game_history.size()) - 5; i >= 0; i -= 4) {
             if (game_history[i].second == s.getKey() && ++cnt == 2) {
                 return true;
             }

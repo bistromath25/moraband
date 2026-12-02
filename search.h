@@ -12,10 +12,9 @@
 #include "variation.h"
 #include <array>
 
-constexpr int NULL_MOVE_DEPTH = 4;
-constexpr int NULL_MOVE_MARGIN = 100;
-constexpr int REVERSE_FUTILITY_DEPTH = 2;
-constexpr int FUTILITY_DEPTH = 7;
+constexpr int NULL_MOVE_DEPTH = 2;
+constexpr int REVERSE_FUTILITY_DEPTH = 5;
+constexpr int FUTILITY_DEPTH = 6;
 constexpr int RAZOR_DEPTH = 2;
 constexpr int RAZOR_MARGIN = 300;
 constexpr int LATE_MOVE_REDUCTION_DEPTH = 3;

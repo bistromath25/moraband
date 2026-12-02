@@ -320,6 +320,7 @@ Move MoveList::getBestMove() {
                     badCaptures.push_back(moveList[i]);
                     std::swap(moveList[i], moveList[sz - 1]);
                     pop();
+                    --i;
                 }
             }
             ++stage;
@@ -439,10 +440,13 @@ Move MoveList::getBestMove() {
                 Color us = position.getOurColor();
                 for (int i = 0; i < int(sz); ++i) {
                     Move m = moveList[i].move;
-                    if (position.isCapture(m)) {
+                    if (position.isCapture(m) || isPromotion(m)) {
                         int see = position.see(m);
                         int lvaMvv = position.onSquare(getDst(m)) - position.onSquare(getSrc(m));
-                        moveList[i].score = CaptureBias + (see >= 0 ? lvaMvv + 1000 : see);
+                        if (isPromotion(m)) {
+                            lvaMvv += PIECE_VALUE[getPiecePromotion(m)];
+                        }
+                        moveList[i].score = see >= 0 ? CaptureBias + lvaMvv : see;
                     }
                     else {
                         moveList[i].score = QuietBias + history->getHistoryScore(us, m);
