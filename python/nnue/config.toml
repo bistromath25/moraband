@@ -1,0 +1,22 @@
+[data]
+train_path = "data/baseline.data"
+wdl_blend = 0.75
+num_workers = 4
+
+[model]
+hidden_size = 256
+scale = 400
+qa = 255
+qb = 64
+
+[training]
+device = "mps"
+batch_size = 16384
+batches_per_epoch = 6104
+epochs = 40
+lr = 0.001
+lr_step_epochs = 18
+lr_gamma = 0.1
+weight_decay = 0.01
+save_every = 10
+output_dir = "checkpoints"
