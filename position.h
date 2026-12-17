@@ -8,6 +8,7 @@
 
 #include "board.h"
 #include "defs.h"
+#include "MagicMoves.hpp"
 #include "move.h"
 #include "pst.h"
 #include "zobrist.h"

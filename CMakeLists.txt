@@ -108,26 +108,3 @@ if(BUILD_TESTS)
     add_test(NAME PositionTests COMMAND tests --gtest_filter=PositionTest.*)
     add_test(NAME CastleTests COMMAND tests --gtest_filter=CastleTest.*)
 endif()
-
-# Convenience targets for different build types
-# These reconfigure and build in the specified mode
-add_custom_target(release
-    COMMAND ${CMAKE_COMMAND} -B ${CMAKE_BINARY_DIR} -S ${CMAKE_SOURCE_DIR}
-            -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTS=OFF
-    COMMAND ${CMAKE_COMMAND} --build ${CMAKE_BINARY_DIR} --target Moraband --parallel
-    COMMENT "Configuring and building Release"
-)
-
-add_custom_target(debug
-    COMMAND ${CMAKE_COMMAND} -B ${CMAKE_BINARY_DIR} -S ${CMAKE_SOURCE_DIR}
-            -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTS=ON
-    COMMAND ${CMAKE_COMMAND} --build ${CMAKE_BINARY_DIR} --parallel
-    COMMENT "Configuring and building Debug"
-)
-
-add_custom_target(tune
-    COMMAND ${CMAKE_COMMAND} -B ${CMAKE_BINARY_DIR} -S ${CMAKE_SOURCE_DIR}
-            -DCMAKE_BUILD_TYPE=Tune -DBUILD_TESTS=OFF
-    COMMAND ${CMAKE_COMMAND} --build ${CMAKE_BINARY_DIR} --target Moraband --parallel
-    COMMENT "Configuring and building Tune"
-)

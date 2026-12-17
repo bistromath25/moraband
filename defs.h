@@ -9,7 +9,6 @@
 #include <assert.h>
 #include <stdint.h>
 #include <string>
-#include <sys/time.h>
 
 /** Bitboard type definition and constants */
 typedef unsigned long long U64;

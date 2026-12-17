@@ -6,6 +6,7 @@
 #include "uci.h"
 #include "bench.h"
 #include "eval.h"
+#include "movegen.h"
 #include "perft.h"
 #include "search.h"
 #include "tt.h"
@@ -75,7 +76,7 @@ void set_go(std::istringstream &is, Position &s, SearchInfo &si) {
         }
     }
 
-    si.start();
+    si.new_search();
     if (si.infinite) {
         si.moveTime = ONE_HOUR; // Search for one hour in infinite mode
     }
@@ -104,8 +105,8 @@ void set_position(std::istringstream &is, Position &s) {
     }
 
     s = Position(fen, IS_UCI_CHESS960);
-    for (int i = 0; i < NUM_THREADS; ++i) {
-        global_info[i].history.push(std::make_pair(NULL_MOVE, s.getKey()));
+    for (int i = 0; i < MAX_THREADS; ++i) {
+        global_info[i].history.set_root(s);
     }
 
     while (is >> token) {
@@ -117,7 +118,7 @@ void set_position(std::istringstream &is, Position &s) {
         else {
             StateInfo st;
             s.makeMove(m, st);
-            for (int i = 0; i < NUM_THREADS; ++i) {
+            for (int i = 0; i < MAX_THREADS; ++i) {
                 global_info[i].history.push(std::make_pair(m, s.getKey()));
             }
         }
@@ -168,7 +169,7 @@ void uci() {
             tt.clear();
             ptable.clear();
             for (int i = 0; i < NUM_THREADS; ++i) {
-                global_info[i].init();
+                global_info[i].new_game();
             }
         }
         else if (token == "isready") {
@@ -205,7 +206,7 @@ void uci() {
                 main_search_info.stopped = true;
                 main_search_thread.join();
             }
-            main_search_info.init();
+            main_search_info.new_game();
             set_go(is, root, main_search_info);
             main_search_thread = std::thread(
                 [](Position pos) {

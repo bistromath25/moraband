@@ -8,9 +8,9 @@
 
 #define ENGINE_NAME "Moraband"
 #ifdef TUNE
-#define ENGINE_VERSION "1.3.7-Tune"
+#define ENGINE_VERSION "1.3.8-Tune"
 #else
-#define ENGINE_VERSION "1.3.7"
+#define ENGINE_VERSION "1.3.8"
 #endif
 #define ENGINE_AUTHOR "Brighten Zhang"
 
