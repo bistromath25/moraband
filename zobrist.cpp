@@ -4,6 +4,7 @@
  **/
 
 #include "zobrist.h"
+#include "board.h"
 
 namespace Zobrist {
     U64 piece_rand[PLAYER_SIZE][PIECE_TYPES_SIZE][BOARD_SIZE];

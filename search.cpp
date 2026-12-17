@@ -5,6 +5,7 @@
 
 #include "search.h"
 #include "eval.h"
+#include "movegen.h"
 #include "tt.h"
 #include <atomic>
 #include <thread>
@@ -38,7 +39,7 @@ inline int null_move_pruning_reduction(int depth, int eval, int beta) {
 }
 
 inline int reverse_futility_pruning_margin(int depth, bool improving) {
-    return 100 * depth / (improving + 1);
+    return 75 * (depth - improving);
 }
 
 /** Check if search should be stopped */
@@ -233,7 +234,7 @@ int search(Position &s, SearchInfo &si, GlobalInfo &gi, int depth, int ply, int 
         }
         // Null move pruning
         // Make a null move and search to a reduced depth
-        if (!isNull && depth >= NULL_MOVE_DEPTH && staticEval + NULL_MOVE_MARGIN >= beta) {
+        if (!isNull && depth >= NULL_MOVE_DEPTH && staticEval >= beta) {
             StateInfo nullSt;
             s.makeNull(nullSt);
             gi.history.push(std::make_pair(NULL_MOVE, s.getKey()));
@@ -281,7 +282,7 @@ int search(Position &s, SearchInfo &si, GlobalInfo &gi, int depth, int ply, int 
 
         if (bestScore > -CHECKMATE_BOUND && legalMoves > 1 && !s.inCheck() && !s.givesCheck(m) && !isPromotion(m) && s.getNonPawnPieceCount()) {
             // Futility pruning
-            if (depth <= FUTILITY_DEPTH && !isPv && staticEval + 100 * d <= alpha) {
+            if (depth <= FUTILITY_DEPTH && !isPv && staticEval + 100 + 80 * d <= alpha) {
                 continue;
             }
             // SEE-based pruning (prune if SEE too low)
@@ -334,14 +335,9 @@ int search(Position &s, SearchInfo &si, GlobalInfo &gi, int depth, int ply, int 
         if (alpha >= beta) {
             alpha = beta;
             if (s.isQuiet(m)) {
-                gi.history.update(m, depth, ply, true);
+                gi.history.updateCutoff(s.getOurColor(), m, depth, ply);
             }
             break;
-        }
-        else {
-            if (s.isQuiet(m)) {
-                gi.history.update(m, depth, ply, false);
-            }
         }
     }
 
@@ -426,14 +422,9 @@ int search_root(Position &s, SearchInfo &si, GlobalInfo &gi, int depth, int ply,
         if (alpha >= beta) {
             alpha = beta;
             if (s.isQuiet(m)) {
-                gi.history.update(m, depth, ply, true);
+                gi.history.updateCutoff(s.getOurColor(), m, depth, ply);
             }
             break;
-        }
-        else {
-            if (s.isQuiet(m)) {
-                gi.history.update(m, depth, ply, false);
-            }
         }
     }
 
@@ -467,8 +458,8 @@ int aspiration_window(Position &s, SearchInfo &si, int depth, int score) {
     }
 
     int window = ASPIRATION_WINDOW;
-    int alpha = score - window;
-    int beta = score + window;
+    int alpha = std::max(score - window, NEG_INF);
+    int beta = std::min(score + window, POS_INF);
     while (true) {
         int score = search_root(s, si, global_info[0], depth, 0, alpha, beta);
         if (score <= alpha) {
@@ -554,7 +545,7 @@ Move iterative_deepening(Position &s, SearchInfo &si) {
 /** Search driver */
 Move search(Position &s, SearchInfo &si) {
     for (int i = 0; i < NUM_THREADS; ++i) {
-        global_info[i].clear();
+        global_info[i].new_search();
     }
     return iterative_deepening(s, si);
 }

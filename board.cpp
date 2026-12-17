@@ -4,6 +4,7 @@
  **/
 
 #include "board.h"
+#include "MagicMoves.hpp"
 
 /** Bitboard representations for the chess board */
 U64 square_bb[BOARD_SIZE];

@@ -4,6 +4,7 @@
  **/
 
 #include "movegen.h"
+#include "MagicMoves.hpp"
 #include <algorithm>
 
 /** Initialize magic moves */
@@ -366,7 +367,7 @@ Move MoveList::getBestMove() {
             {
                 generateMoves<MoveType::Quiets>();
                 for (int i = 0; i < int(sz); ++i) {
-                    moveList[i].score = history->getHistoryScore(moveList[i].move);
+                    moveList[i].score = history->getHistoryScore(position.getOurColor(), moveList[i].move);
                 }
                 auto it2 = std::partition(moveList.begin(), moveList.begin() + sz, noScore);
                 std::stable_sort(it2, moveList.begin() + sz);
@@ -457,7 +458,7 @@ Move MoveList::getBestMove() {
                         moveList[i].score |= CaptureFlag;
                     }
                     else {
-                        int hist = history->getHistoryScore(moveList[i].move);
+                        int hist = history->getHistoryScore(position.getOurColor(), moveList[i].move);
                         if (hist > 0) {
                             moveList[i].score = hist | HistoryFlag;
                         }
