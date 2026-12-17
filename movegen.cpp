@@ -4,6 +4,7 @@
  **/
 
 #include "movegen.h"
+#include "MagicMoves.hpp"
 #include <algorithm>
 
 /** Initialize magic moves */
