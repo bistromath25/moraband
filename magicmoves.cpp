@@ -8,6 +8,7 @@
  **/
 
 #include "magicmoves.h"
+#include <cassert>
 #include <cstring>
 
 Magic bishop_magics[64];
@@ -174,4 +175,7 @@ void init_magic_moves() {
         bishop_offset = init_square(sq, true, bishop_magics[sq], bishop_table, bishop_offset);
         rook_offset = init_square(sq, false, rook_magics[sq], rook_table, rook_offset);
     }
+
+    assert(bishop_offset == 5248);
+    assert(rook_offset == 102400);
 }
