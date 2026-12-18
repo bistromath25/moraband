@@ -17,6 +17,7 @@ Magic rook_magics[64];
 static U64 bishop_table[5248];
 static U64 rook_table[102400];
 
+#if !USE_PEXT
 /** Fixed seed for deterministic xorshift64* magic number generation */
 static U64 rng_state = 0x123456789ABCDEF0ULL;
 
@@ -33,6 +34,7 @@ static U64 random_u64() {
 static U64 random_magic_candidate() {
     return random_u64() & random_u64() & random_u64();
 }
+#endif
 
 static inline int popcount(U64 x) {
     return __builtin_popcountll(x);
@@ -119,8 +121,22 @@ static int init_square(int sq, bool is_bishop, Magic &out, U64 *flat_table, int 
     U64 mask = is_bishop ? mask_bishop_attacks(sq) : mask_rook_attacks(sq);
     int relevant_bits = popcount(mask);
     int num_occ = 1 << relevant_bits;
-    int shift = 64 - relevant_bits;
+    U64 *slice = flat_table + offset;
 
+#if USE_PEXT
+    // Enumerate all blocker subsets and populate the slice directly via PEXT
+    U64 subset = 0ULL;
+    for (int i = 0; i < num_occ; ++i) {
+        U64 attacks = is_bishop ? bishop_attacks_slow(sq, subset) : rook_attacks_slow(sq, subset);
+        slice[_pext_u64(subset, mask)] = attacks;
+        subset = (subset - mask) & mask;
+    }
+
+    out.mask = mask;
+    out.attacks = slice;
+    return offset + num_occ;
+#else
+    int shift = 64 - relevant_bits;
     U64 occupancies[4096];
     U64 attacks[4096];
 
@@ -132,7 +148,6 @@ static int init_square(int sq, bool is_bishop, Magic &out, U64 *flat_table, int 
         subset = (subset - mask) & mask;
     }
 
-    U64 *slice = flat_table + offset;
     while (true) {
         U64 magic = random_magic_candidate();
 
@@ -149,8 +164,8 @@ static int init_square(int sq, bool is_bishop, Magic &out, U64 *flat_table, int 
             if (slice[idx] == 0ULL) {
                 slice[idx] = attacks[i];
             }
+            // Destructive collision: different attacks mapped to the same index
             else if (slice[idx] != attacks[i]) {
-                // Destructive collision: different attacks mapped to the same index
                 fail = true;
                 break;
             }
@@ -164,6 +179,7 @@ static int init_square(int sq, bool is_bishop, Magic &out, U64 *flat_table, int 
             return offset + num_occ;
         }
     }
+#endif
 }
 
 void init_magic_moves() {
