@@ -149,8 +149,8 @@ static int init_square(int sq, bool is_bishop, Magic &out, U64 *flat_table, int 
             if (slice[idx] == 0ULL) {
                 slice[idx] = attacks[i];
             }
+            // Destructive collision: different attacks mapped to the same index
             else if (slice[idx] != attacks[i]) {
-                // Destructive collision: different attacks mapped to the same index
                 fail = true;
                 break;
             }
