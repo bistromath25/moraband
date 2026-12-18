@@ -62,7 +62,7 @@ public:
         }
         return false;
     }
-    
+
     void updateHistory(Color side, Move move, int bonus) {
         int clampedBonus = clamp(bonus, -MAX_HISTORY, MAX_HISTORY);
         int &entry = history[side][getSrc(move)][getDst(move)];
