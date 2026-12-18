@@ -1,6 +1,7 @@
 #include "test_utils.h"
 #include "board.h"
 #include "eval.h"
+#include "magicmoves.h"
 #include "movegen.h"
 #include "zobrist.h"
 #include <gtest/gtest.h>
@@ -8,7 +9,7 @@
 void TestUtils::initialize() {
     static bool initialized = false;
     if (!initialized) {
-        mg_init();
+        init_magic_moves();
         Zobrist::init();
         bb_init();
         initKingRing();
