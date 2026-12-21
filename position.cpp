@@ -24,7 +24,7 @@ constexpr int CASTLE_RIGHTS[BOARD_SIZE] = {
 Position::Position() {}
 
 Position::Position(const std::string &fen, bool isChess960) {
-    init(isChess960);
+    new_game(isChess960);
 
     std::array<std::string, 6> parts;
     std::istringstream ss(fen);
@@ -111,7 +111,7 @@ Position::Position(const std::string &fen, bool isChess960) {
     setGamePhase();
 }
 
-void Position::init(bool isChess960) {
+void Position::new_game(bool isChess960) {
     us = WHITE;
     them = BLACK;
     fiftyMoveRule = 0;

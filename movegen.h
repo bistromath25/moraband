@@ -88,7 +88,4 @@ private:
     Move killer2;
 };
 
-/** Initialize magic bitboard move generation */
-void mg_init();
-
 #endif

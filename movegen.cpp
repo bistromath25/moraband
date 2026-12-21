@@ -4,13 +4,7 @@
  **/
 
 #include "movegen.h"
-#include "MagicMoves.hpp"
 #include <algorithm>
-
-/** Initialize magic moves */
-void mg_init() {
-    initmagicmoves();
-}
 
 std::size_t MoveList::size() const {
     return sz;

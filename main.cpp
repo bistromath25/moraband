@@ -5,7 +5,7 @@
 
 #include "bench.h"
 #include "eval.h"
-#include "movegen.h"
+#include "magicmoves.h"
 #ifdef TUNE
 #include "tune.h"
 #endif
@@ -26,7 +26,8 @@ int main(int argc, char *argv[]) {
     std::cout << "Moraband, known in antiquity as Korriban, was an\n";
     std::cout << " Outer Rim planet that was home to the ancient Sith\n"
               << std::endl;
-    mg_init();
+
+    init_magic_moves();
     Zobrist::init();
     bb_init();
     initKingRing();

@@ -10,7 +10,7 @@
 #include <array>
 #include <string>
 
-typedef uint16_t Move;
+using Move = uint16_t;
 
 struct MoveEntry {
     Move move;
