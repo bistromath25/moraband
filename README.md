@@ -28,7 +28,7 @@ uciok
 
 ## Details 
 - Move Generation
-    - [(Magic) Bitboards](https://www.chessprogramming.org/Bitboards)
+    - [Fancy Magic Bitboards](https://www.chessprogramming.org/Bitboards)
     - [Zobrist Hashing](https://www.chessprogramming.org/Zobrist_Hashing)
 - Search
     - [Alpha-beta search in Nega-max framework](https://www.chessprogramming.org/Negamax)
@@ -53,6 +53,6 @@ cmake --build build --parallel
 ## Credit and Resources
 - [Vice chess engine tutorial](https://www.chessprogramming.org/Vice)
 - [Chess programming wiki](https://www.chessprogramming.org/Main_Page)
-- Pradyumna Kannan's `MagicMoves.cpp`, `MagicMoves.hpp`
-- Strong, open-source chess engines such as [Stockfish](https://www.chessprogramming.org/Stockfish), [Viridithas](https://github.com/cosmobobak/viridithas), [Bit-Genie](https://github.com/Aryan1508/Bit-Genie), [Clover](https://github.com/lucametehau/CloverEngine/tree/master), [Pawn](https://github.com/ruicoelhopedro/pawn) 
+- Fancy magic bitboards `magicmoves.h`, `magicmoves.cpp` based on Pradyumna Kannan (2007)
+- Strong, open-source chess engines such as [Stockfish](https://www.chessprogramming.org/Stockfish), [Viridithas](https://github.com/cosmobobak/viridithas), [Bit-Genie](https://github.com/Aryan1508/Bit-Genie), [Clover](https://github.com/lucametehau/CloverEngine/tree/master), [Pawn](https://github.com/ruicoelhopedro/pawn)
 - [Bullet](https://github.com/jw1912/bullet) NNUE training library

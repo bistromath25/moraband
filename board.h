@@ -78,51 +78,12 @@ inline U64 operator^(Square s, U64 u) {
 
 /** Bit manipulation utilities */
 inline int pop_count(U64 bb) {
-#if defined(_MSC_VER) && defined(_WIN64)
-    return _mm_popcnt_u64(bb);
-#elif defined(__GNUC__) || defined(__clang__)
     return __builtin_popcountll(bb);
-#else
-    constexpr U64 m1 = 0x5555555555555555ull;
-    constexpr U64 m2 = 0x3333333333333333ull;
-    constexpr U64 m4 = 0x0f0f0f0f0f0f0f0full;
-    constexpr U64 h1 = 0x0101010101010101ull;
-    bb -= (bb >> 1) & m1;
-    bb = (bb & m2) + ((bb >> 2) & m2);
-    bb = (bb + (bb >> 4)) & m4;
-    return static_cast<int>((bb * h1) >> 56);
-#endif
 }
 
 inline Square get_lsb(U64 bb) {
     assert(bb);
-#if defined(_MSC_VER)
-    unsigned long index;
-#if defined(_M_AMD64) || defined(__WIN64)
-    _BitScanForward64(&index, bb);
-    return static_cast<Square>(index);
-#else
-    if (_BitScanForward(&index, bb)) {
-        return static_cast<Square>(index)
-    }
-    _BitScanForward(&index, bb >> 32);
-    return static_cast<Square>(index);
-#endif
-#elif defined(__GNUC__) || defined(__clang__)
     return static_cast<Square>(__builtin_ctzll(bb));
-#else
-    constexpr U64 DeBrujin = 0x03f79d71b4cb0a89;
-    constexpr int DeBrujin_table[64] = {
-        0, 1, 48, 2, 57, 49, 28, 3,
-        61, 58, 50, 42, 38, 29, 17, 4,
-        62, 55, 59, 36, 53, 51, 43, 22,
-        45, 39, 33, 30, 24, 18, 12, 5,
-        63, 47, 56, 27, 60, 41, 37, 16,
-        54, 35, 52, 21, 44, 32, 23, 11,
-        46, 26, 40, 15, 34, 20, 31, 10,
-        25, 14, 19, 9, 13, 8, 7, 6};
-    return static_cast<Square>(DeBrujin_table[((bb & -bb) * DeBrujin) >> 58]);
-#endif
 }
 
 inline U64 get_lsb_bb(U64 bb) {

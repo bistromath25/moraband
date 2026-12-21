@@ -11,7 +11,7 @@
 #include <string>
 
 /** Bitboard type definition and constants */
-typedef unsigned long long U64;
+using U64 = unsigned long long;
 
 /** Game constants */
 constexpr int BOARD_SIZE = 64;

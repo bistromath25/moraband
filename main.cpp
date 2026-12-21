@@ -4,7 +4,8 @@
  **/
 
 #include "bench.h"
-#include "movegen.h"
+#include "board.h"
+#include "magicmoves.h"
 #include "nnue.h"
 #include "uci.h"
 #include "zobrist.h"
@@ -23,7 +24,8 @@ int main(int argc, char *argv[]) {
     std::cout << "Moraband, known in antiquity as Korriban, was an\n";
     std::cout << " Outer Rim planet that was home to the ancient Sith\n"
               << std::endl;
-    mg_init();
+
+    init_magic_moves();
     Zobrist::init();
     bb_init();
     NNUE::load_weights();

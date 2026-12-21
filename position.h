@@ -8,7 +8,7 @@
 
 #include "board.h"
 #include "defs.h"
-#include "MagicMoves.hpp"
+#include "magicmoves.h"
 #include "move.h"
 #include "nnue.h"
 #include "zobrist.h"
@@ -77,7 +77,7 @@ public:
     Position(const std::string &fen, bool isChess960 = false);
     Position(const Position &s) = default;
     Position &operator=(const Position &s) = default;
-    void init(bool isChess960 = false);
+    void new_game(bool isChess960 = false);
     inline bool isChess960() const;
 
     Color getOurColor() const;

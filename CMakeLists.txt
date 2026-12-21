@@ -19,7 +19,7 @@ option(BUILD_TESTS "Build tests" OFF)
 set(MAIN_SOURCES
     main.cpp
     bench.cpp
-    MagicMoves.cpp
+    magicmoves.cpp
     movegen.cpp
     nnue.cpp
     position.cpp

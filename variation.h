@@ -11,8 +11,6 @@
 #include "position.h"
 #include <array>
 
-constexpr int MAX_PV_SIZE = ((MAX_PLY * MAX_PLY) + MAX_PLY) / 2;
-
 class Variation {
 public:
     Variation();
@@ -27,6 +25,7 @@ public:
     void printPv() const;
 
 private:
+    static constexpr int MAX_PV_SIZE = ((MAX_PLY * MAX_PLY) + MAX_PLY) / 2;
     std::array<std::pair<Move, U64>, MAX_PV_SIZE> pv; // (move, key)
     bool isMatingLine;
     std::size_t sz;
