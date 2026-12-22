@@ -423,7 +423,7 @@ Move MoveList::getBestMove() {
                     return move;
                 }
             }
-            ++stage;
+            break;
 
         case EvadeBestMove:
             // Evade best move

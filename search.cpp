@@ -109,10 +109,6 @@ int qsearch(Position &s, SearchInfo &si, GlobalInfo &gi, int ply, int alpha, int
     int bestScore = staticEval;
     int legalMoves = 0;
     while (Move m = moveList.getBestMove()) {
-        if (s.givesCheck(m)) {
-            continue;
-        }
-
         ++legalMoves;
 
         // Avoid pruning tactical positions
