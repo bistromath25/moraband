@@ -9,7 +9,7 @@
 #include "defs.h"
 #include <chrono>
 
-constexpr int MIN_SEARCH_TIME = 500; // Absolute minimum time to spend searching
+constexpr int MIN_SEARCH_TIME = 100; // Absolute minimum time to spend searching
 constexpr int ONE_MINUTE = 60000;    // 1000 * 60
 constexpr int ONE_HOUR = 3600000;    // ONE_MINUTE * 60
 extern int MOVE_OVERHEAD;
