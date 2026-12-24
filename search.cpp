@@ -431,7 +431,7 @@ int search_root(Position &s, SearchInfo &si, GlobalInfo &gi, int depth, int ply,
                 alpha = score;
                 if (alpha >= beta) {
                     if (isQuiet) {
-                        gi.history.updateCutoff(s.getOurColor(), m, nullptr, 0, depth, ply);
+                        gi.history.updateCutoff(s.getOurColor(), m, quietMoves.data(), quietCount, depth, ply);
                     }
                     break;
                 }
