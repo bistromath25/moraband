@@ -80,7 +80,7 @@ int qsearch(Position &s, SearchInfo &si, GlobalInfo &gi, int ply, int alpha, int
     int staticEval = evaluate.getScore();
     if (!s.inCheck()) {
         if (staticEval >= beta) {
-            return beta;
+            return staticEval;
         }
         if (staticEval > alpha) {
             alpha = staticEval;
@@ -106,7 +106,7 @@ int qsearch(Position &s, SearchInfo &si, GlobalInfo &gi, int ply, int alpha, int
     // Generate moves and create the movelist.
     MoveList moveList(s, tt_move, &gi.history, ply, true);
     int score = 0;
-    int bestScore = staticEval;
+    int bestScore = s.inCheck() ? NEG_INF : staticEval;
     int legalMoves = 0;
     while (Move m = moveList.getBestMove()) {
         ++legalMoves;
@@ -131,13 +131,13 @@ int qsearch(Position &s, SearchInfo &si, GlobalInfo &gi, int ply, int alpha, int
             return 0;
         }
 
-        if (score >= bestScore) {
+        if (score > bestScore) {
             bestScore = score;
-        }
-        if (bestScore > alpha) {
-            alpha = bestScore;
-            if (bestScore >= beta) {
-                return beta;
+            if (score > alpha) {
+                alpha = score;
+                if (score >= beta) {
+                    return bestScore;
+                }
             }
         }
     }
@@ -145,7 +145,7 @@ int qsearch(Position &s, SearchInfo &si, GlobalInfo &gi, int ply, int alpha, int
     if (!legalMoves && s.check()) {
         return -PSEUDO_CHECKMATE; // Viridithas trick
     }
-    return alpha;
+    return bestScore;
 }
 
 /** Main search */
@@ -247,25 +247,24 @@ int search(Position &s, SearchInfo &si, GlobalInfo &gi, int depth, int ply, int 
         // Razoring
         if (depth <= RAZOR_DEPTH && staticEval <= alpha - RAZOR_MARGIN) {
             if (depth == 1) {
-                return qsearch(s, si, gi, 0, alpha, beta);
+                return qsearch(s, si, gi, ply, alpha, beta);
             }
             int r = alpha - RAZOR_MARGIN;
-            int rScore = qsearch(s, si, gi, 0, r, r + 1);
+            int rScore = qsearch(s, si, gi, ply, r, r + 1);
             if (rScore <= r) {
                 return rScore;
             }
         }
     }
 
-    // Internal iterative deepening
-    // In case no best move was found, perform a shallower search to determine which move to properly seach first
-    if (!tt_move && !isNull && !s.inCheck() && (isPv || staticEval + 100 >= beta) && depth >= 5) {
-        search(s, si, gi, depth - 2, ply, alpha, beta, isPv, true);
-        tt_entry = tt.probe(s.getKey());
-        tt_move = tt_entry.getMove();
+    // Internal iterative reduction
+    if (!tt_move && !isNull && !s.inCheck() && depth >= 4) {
+        --depth;
     }
 
     MoveList moveList(s, tt_move, &(gi.history), ply);
+    std::array<Move, 64> quietMoves;
+    int quietCount = 0;
 
     int score = 0;
     int bestScore = NEG_INF;
@@ -275,8 +274,15 @@ int search(Position &s, SearchInfo &si, GlobalInfo &gi, int depth, int ply, int 
     while (Move m = moveList.getBestMove()) {
         int d = depth - 1; // Early pruning
         ++legalMoves;
+        bool isQuiet = s.isQuiet(m);
 
         if (bestScore > -CHECKMATE_BOUND && legalMoves > 1 && !s.inCheck() && !s.givesCheck(m) && !isPromotion(m) && s.getNonPawnPieceCount()) {
+            // Late move pruning
+            if (isQuiet && depth <= 4 && !isPv) {
+                if (legalMoves > (3 + depth * depth) / (improving ? 1 : 2)) {
+                    continue;
+                }
+            }
             // Futility pruning
             if (depth <= FUTILITY_DEPTH && !isPv && staticEval + 100 + 80 * d <= alpha) {
                 continue;
@@ -326,14 +332,19 @@ int search(Position &s, SearchInfo &si, GlobalInfo &gi, int depth, int ply, int 
         if (score > bestScore) {
             bestScore = score;
             best_move = m;
-        }
-        alpha = std::max(alpha, bestScore);
-        if (alpha >= beta) {
-            alpha = beta;
-            if (s.isQuiet(m)) {
-                gi.history.updateCutoff(s.getOurColor(), m, depth, ply);
+            if (score > alpha) {
+                alpha = score;
+                if (alpha >= beta) {
+                    if (isQuiet) {
+                        gi.history.updateCutoff(s.getOurColor(), m, quietMoves.data(), quietCount, depth, ply);
+                    }
+                    break;
+                }
             }
-            break;
+        }
+
+        if (isQuiet && quietCount < 64) {
+            quietMoves[quietCount++] = m;
         }
     }
 
@@ -341,17 +352,17 @@ int search(Position &s, SearchInfo &si, GlobalInfo &gi, int depth, int ply, int 
         return s.check() ? -CHECKMATE + ply : STALEMATE;
     }
 
-    if (oldAlpha < alpha && alpha < beta && !si.stopped) {
-        gi.variation.pushToPv(best_move, s.getKey(), ply, alpha);
+    if (oldAlpha < bestScore && bestScore < beta && !si.stopped) {
+        gi.variation.pushToPv(best_move, s.getKey(), ply, bestScore);
     }
 
-    U64 flag = alpha >= beta      ? FLAG_LOWER
-               : alpha > oldAlpha ? FLAG_EXACT
-                                  : FLAG_UPPER;
+    U64 flag = bestScore >= beta      ? FLAG_LOWER
+               : bestScore > oldAlpha ? FLAG_EXACT
+                                      : FLAG_UPPER;
 
     assert(best_move != NULL_MOVE);
-    tt.insert(best_move, flag, depth, value_to_tt(alpha, ply), s.getKey());
-    return alpha;
+    tt.insert(best_move, flag, depth, value_to_tt(bestScore, ply), s.getKey());
+    return bestScore;
 }
 
 /** Root search */
@@ -373,6 +384,8 @@ int search_root(Position &s, SearchInfo &si, GlobalInfo &gi, int depth, int ply,
     }
 
     MoveList moveList(s, tt_move, &(gi.history), ply);
+    std::array<Move, 64> quietMoves;
+    int quietCount = 0;
 
     int score = 0;
     int bestScore = NEG_INF;
@@ -383,6 +396,7 @@ int search_root(Position &s, SearchInfo &si, GlobalInfo &gi, int depth, int ply,
     while (Move m = moveList.getBestMove()) {
         int d = depth - 1;
         ++legalMoves;
+        bool isQuiet = s.isQuiet(m);
 
         StateInfo st;
         s.makeMove(m, st);
@@ -413,14 +427,19 @@ int search_root(Position &s, SearchInfo &si, GlobalInfo &gi, int depth, int ply,
         if (score > bestScore) {
             bestScore = score;
             best_move = m;
-        }
-        alpha = std::max(alpha, bestScore);
-        if (alpha >= beta) {
-            alpha = beta;
-            if (s.isQuiet(m)) {
-                gi.history.updateCutoff(s.getOurColor(), m, depth, ply);
+            if (score > alpha) {
+                alpha = score;
+                if (alpha >= beta) {
+                    if (isQuiet) {
+                        gi.history.updateCutoff(s.getOurColor(), m, nullptr, 0, depth, ply);
+                    }
+                    break;
+                }
             }
-            break;
+        }
+
+        if (isQuiet && quietCount < 64) {
+            quietMoves[quietCount++] = m;
         }
     }
 
@@ -428,17 +447,17 @@ int search_root(Position &s, SearchInfo &si, GlobalInfo &gi, int depth, int ply,
         return s.check() ? -CHECKMATE + ply : STALEMATE;
     }
 
-    if (oldAlpha < alpha && alpha < beta && !si.stopped) {
-        gi.variation.pushToPv(best_move, s.getKey(), ply, alpha);
+    if (oldAlpha < bestScore && bestScore < beta && !si.stopped) {
+        gi.variation.pushToPv(best_move, s.getKey(), ply, bestScore);
     }
 
-    U64 flag = alpha >= beta      ? FLAG_LOWER
-               : alpha > oldAlpha ? FLAG_EXACT
-                                  : FLAG_UPPER;
+    U64 flag = bestScore >= beta      ? FLAG_LOWER
+               : bestScore > oldAlpha ? FLAG_EXACT
+                                      : FLAG_UPPER;
 
     assert(best_move != NULL_MOVE);
-    tt.insert(best_move, flag, depth, value_to_tt(alpha, ply), s.getKey());
-    return alpha;
+    tt.insert(best_move, flag, depth, value_to_tt(bestScore, ply), s.getKey());
+    return bestScore;
 }
 
 /** Multi-threaded search driver */

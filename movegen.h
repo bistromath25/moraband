@@ -11,10 +11,6 @@
 #include "move.h"
 #include "position.h"
 #include <array>
-#include <vector>
-
-constexpr U64 FULL = 0xFFFFFFFFFFFFFFFF;
-constexpr int MOVELIST_MAX_SIZE = 256;
 
 /**
  * Move generation stages for staged move generation
@@ -75,14 +71,18 @@ public:
     friend std::ostream &operator<<(std::ostream &os, const MoveList &moveList);
 
 private:
+    static constexpr U64 FULL = 0xFFFFFFFFFFFFFFFF;
+    static constexpr int MOVELIST_MAX_SIZE = 256;
+    static constexpr int BAD_CAPTURES_MAX_SIZE = 64;
     U64 valid;
     U64 discover;
     const Position &position;
     const History *history;
     int stage;
     std::array<MoveEntry, MOVELIST_MAX_SIZE> moveList;
-    std::vector<MoveEntry> badCaptures;
+    std::array<MoveEntry, BAD_CAPTURES_MAX_SIZE> badCaptures;
     std::size_t sz;
+    std::size_t badSz;
     Move best;
     Move killer1;
     Move killer2;

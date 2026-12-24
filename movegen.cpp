@@ -312,9 +312,11 @@ Move MoveList::getBestMove() {
                 }
                 else {
                     moveList[i].score = see;
-                    badCaptures.push_back(moveList[i]);
+                    assert(badSz < BAD_CAPTURES_MAX_SIZE);
+                    badCaptures[badSz++] = moveList[i];
                     std::swap(moveList[i], moveList[sz - 1]);
                     pop();
+                    --i;
                 }
             }
             ++stage;
@@ -384,9 +386,8 @@ Move MoveList::getBestMove() {
                     return move;
                 }
             }
-            while (!badCaptures.empty()) {
-                Move move = badCaptures.back().move;
-                badCaptures.pop_back();
+            while (badSz) {
+                Move move = badCaptures[--badSz].move;
                 if (move != best && position.isLegal(move)) {
                     return move;
                 }
@@ -501,7 +502,7 @@ Move MoveList::getBestMove() {
  * Sets up move generation for search with move ordering
  */
 MoveList::MoveList(const Position &s, Move bestMove, History *history, int ply, bool qsearch)
-    : valid(FULL), position(s), history(history), sz(0), best(bestMove), killer1(NULL_MOVE), killer2(NULL_MOVE) {
+    : valid(FULL), position(s), history(history), sz(0), badSz(0), best(bestMove), killer1(NULL_MOVE), killer2(NULL_MOVE) {
     if (history) {
         killer1 = history->getKiller(ply).first;
         killer2 = history->getKiller(ply).second;
@@ -528,7 +529,7 @@ MoveList::MoveList(const Position &s, Move bestMove, History *history, int ply, 
  * Initialize move list with position only
  * Used for generating all legal moves without search information
  */
-MoveList::MoveList(const Position &s) : valid(FULL), position(s), history(nullptr), sz(0), best(NULL_MOVE) {
+MoveList::MoveList(const Position &s) : valid(FULL), position(s), history(nullptr), sz(0), badSz(0), best(NULL_MOVE) {
     generateMoves<MoveType::All>();
     checkLegal();
     stage = AllLegal;
