@@ -55,7 +55,7 @@ public:
 
     bool isThreefoldRepetition(const Position &s) const {
         int cnt = 0;
-        for (int i = static_cast<int>(game_history.size()) - 5; i >= 0; i -= 4) {
+        for (int i = static_cast<int>(game_history.size()) - 3; i >= 0; i -= 2) {
             if (game_history[i].second == s.getKey() && ++cnt == 2) {
                 return true;
             }
@@ -69,13 +69,18 @@ public:
         entry += clampedBonus - entry * abs(clampedBonus) / MAX_HISTORY;
     }
 
-    void updateCutoff(Color side, Move bestMove, int depth, int ply) {
+    void updateCutoff(Color side, Move bestMove, const Move *quietMoves, int quietCount, int depth, int ply) {
         if (killers[ply].first != bestMove) {
             killers[ply].second = killers[ply].first;
             killers[ply].first = bestMove;
         }
         int bonus = std::min(depth * depth, 400);
         updateHistory(side, bestMove, bonus);
+        for (int i = 0; i < quietCount; ++i) {
+            if (quietMoves[i] != bestMove) {
+                updateHistory(side, quietMoves[i], -bonus);
+            }
+        }
     }
 
     const std::pair<Move, Move> &getKiller(int ply) const {

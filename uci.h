@@ -8,7 +8,7 @@
 
 #define ENGINE_NAME "Moraband"
 #define ENGINE_AUTHOR "Brighten Zhang"
-#define ENGINE_VERSION "1.4.0"
+#define ENGINE_VERSION "1.5.0"
 
 extern int HASH_SIZE;
 extern int NUM_THREADS;
